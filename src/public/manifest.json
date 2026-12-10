@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Pyrite",
   "description": "Checks whether a memecoin's site and X claims are true.",
-  "version": "0.3.30",
+  "version": "0.3.31",
   "icons": {
     "16": "icon/16.png",
     "32": "icon/32.png",

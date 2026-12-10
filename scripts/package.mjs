@@ -18,6 +18,7 @@ const TOP = [
   ['READ-ME-FIRST.txt', join(root, 'release-files', 'READ-ME-FIRST.txt')],
   ['Install Pyrite.cmd', join(root, 'release-files', 'Install Pyrite.cmd')],
   ['CLAUDE.md', join(root, 'release-files', 'CLAUDE.md')],
+  ['THIRD-PARTY-NOTICES.md', join(root, 'release-files', 'THIRD-PARTY-NOTICES.md')],
 ];
 const EXECUTABLE = new Set(['Install Pyrite.cmd']);
 

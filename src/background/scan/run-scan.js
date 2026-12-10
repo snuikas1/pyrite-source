@@ -138,8 +138,11 @@ function withPostAuthor(refs, origin) {
 // author is the coin's account, the narrative-post line and the bio-mint line.
 // 0.3.14 (the speed round, item 5): the profile is waited for only once the account is known to be the coin's; for a
 // linked post by another account nothing uses it
-function readX(coin, siteDomain, ctx, steps) {
+function readX(coin, siteDomain, ctx, steps, whole = null) {
   const reads = startX(coin, ctx, steps);
+  // 0.3.31: with `whole` (Jupiter's coin read landing after resolve moved on), the whole read waits for it and reads
+  // the X link Jupiter listed that the early coin lacked; the early part is the early coin's, as before
+  const wholeReads = whole === null ? reads : lateX(reads, whole, ctx, steps);
   // a post author's extras, read once whichever part needs them first (the same profile and handle in both)
   let authorExtras = null;
   const xFrom = async (r, timelineResult, origin, extrasResult) => {
@@ -175,7 +178,7 @@ function readX(coin, siteDomain, ctx, steps) {
     const [origin, extrasResult] = await Promise.all([r.status, r.extras]);
     return xFrom(r, null, origin, extrasResult);
   });
-  const full = reads.then(async (r) => {
+  const full = wholeReads.then(async (r) => {
     const [timelineResult, origin, extrasResult] = await Promise.all([r.timeline, r.status, r.extras]);
     return xFrom(r, timelineResult, origin, extrasResult);
   });
@@ -221,6 +224,32 @@ async function startX(coin, ctx, steps) {
     read?.catch(() => {});
   }
   return { refs, handle, profile, timeline, status, extras };
+}
+
+// 0.3.31: the coin's X link Jupiter lists (0.3.29: chain/coin.js adds Jupiter's links to the whole coin's; the early
+// coin, made while Jupiter was still out, has none of them). The story rests on the post the coin links, and a scan that never read it
+// ran the story check on the coin's links alone. When the early coin names no post, once the whole coin is in:
+//   - no account either: whatever X the whole coin links is read in full, as the early coin's would have been;
+//   - an account (its profile and timeline already being read): the post the whole coin links is read beside them.
+// Nothing new to read: the early coin's reads stand. The wait costs the scan nothing: it waits for the whole coin
+// before it builds the evidence either way (afterSite), and the links stage was already sent without the timeline.
+function lateX(reads, whole, ctx, steps) {
+  return reads.then(async (r) => {
+    if (r.refs.posts.length > 0) {
+      return r;
+    }
+    const refs = steps.xRefs((await whole).links);
+    if (r.handle === null) {
+      return refs.handles.length > 0 || refs.posts.length > 0 ? startX(await whole, ctx, steps) : r;
+    }
+    const post = refs.posts[0];
+    if (post === undefined) {
+      return r;
+    }
+    const status = steps.checkStatus(post.id, ctx);
+    status.catch(() => {});
+    return { ...r, refs: { ...r.refs, posts: [post] }, status };
+  });
 }
 
 async function xExtras(coin, profile, ctx, steps) {
@@ -332,6 +361,8 @@ function linksInput(coinInput, site, siteTokens, x, chain) {
     xTokens: x.xTokens,
     xWebsite: x.xWebsite,
     origin: x.origin,
+    // 0.3.31: the post the coin links, as named (its reading may have failed: checks/findings.js x_post_unread)
+    linkedPost: x.refs.posts[0] ?? null,
     pair: x.pair,
     lp: chain.lp,
     finalClass: site.finalClass,
@@ -492,6 +523,7 @@ export async function runScan(address, scanId, opts, send, isCurrent) {
     site.then((read) => read.siteDomain),
     ctx,
     steps,
+    whole,
   );
   // without the whole coin, the LP read is not kept under the early coin's key (it is under the whole coin's, below)
   const chain = readChain(coin, ctx, steps, whole === null ? steps.checkLp : engine.checkLp);

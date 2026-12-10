@@ -214,6 +214,16 @@ function xFindings(input, page, pageComplete, others, lpKnown) {
   const handle = input.coin.xHandle;
   const origin = input.origin !== null && hasData(input.origin) ? input.origin.data : null;
   const posts = input.xTimeline !== null && hasData(input.xTimeline) ? input.xTimeline.data.posts : [];
+  // 0.3.31: the coin links a post and it could not be read (after the race and the retry, x/fetch.js checkStatus): the
+  // story check then runs without the story's own words. Said in the panel, with what to do. A post that is gone
+  // (fxtwitter's tombstone, 'empty answer') is an answer, not a failed read: nothing to press ↻ for
+  if (
+    (input.linkedPost ?? null) !== null &&
+    origin === null &&
+    !(input.origin?.source.reason === 'empty answer')
+  ) {
+    findings.push(finding('x_post_unread', 'x', reason('x_post_unread', {}), 'none'));
+  }
   if (
     origin !== null &&
     !sameHandle(origin.author.handle, handle) &&

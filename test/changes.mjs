@@ -14,6 +14,7 @@ export const CHANGED = {
 
 // files the 0.3.0 release adds (none in 0.2.23's zip), each with the item that added it
 export const ADDED = {
+  'THIRD-PARTY-NOTICES.md': 'the copyright notices and licence texts of the third-party code inside the extension (tldts, the WXT runtime, Vite\'s preload polyfill), which their MIT licences ask to travel with it',
   'utils/claude/name-system-prompt.md': "0.3.18 (the name check's prompt: where the coin's picture was first posted and where it is most popular); 0.3.20 (the coin's name and ticker as a lead; which kind of picture it is; an edit's hunt for its subject's source; at least 8 lookups before nothing found for a real subject); 0.3.26 (narrative first: the story check answers only whether the story is true; the name check asks whether the picture's subject is really called that)",
   'utils/claude/launchpad-system-prompt.md': "0.3.30 (the launchpad check's prompt: does a launchpad do what its site says, each claim checked against Pyrite's chain reads and the web, the site's text as data)",
   'utils/claude/launchpad-schema.json': "0.3.30 (the launchpad check's answer: a verdict per claim with its evidence, claims Pyrite missed, audits, red flags, a summary)",
@@ -22,5 +23,5 @@ export const ADDED = {
 
 // What the manifest must still say, whatever else changes: the extension ID (from `key`), the two permissions, and
 // the hosts and content scripts of 0.2.23.
-export const VERSION = '0.3.30';
+export const VERSION = '0.3.31';
 export const PERMISSIONS = ['storage', 'nativeMessaging'];

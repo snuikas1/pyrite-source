@@ -6,6 +6,9 @@ import { PAIR_KEY_PREFIX } from '../rows.js';
 
 const isPairRow = (row) => row.row === 'finding' && row.key.startsWith(PAIR_KEY_PREFIX);
 
+// 0.3.31: the one finding the panel says outright, above "show all": the story check's own post could not be read
+const POST_UNREAD_KEY = 'finding:x_post_unread';
+
 function pairItems(rows) {
   return rows
     .filter(isPairRow)
@@ -119,9 +122,13 @@ export function panelModel(scan, now) {
   }));
   items.push(...pairItems(rows));
   const idle = idleSlot2(scan);
+  const postUnread = rows.find((row) => row.key === POST_UNREAD_KEY);
   const blockItems = (block) =>
     rows
-      .filter((row) => row.row === 'finding' && row.block === block && row.colour === 'none' && !isPairRow(row))
+      .filter(
+        (row) =>
+          row.row === 'finding' && row.block === block && row.colour === 'none' && !isPairRow(row) && row.key !== POST_UNREAD_KEY,
+      )
       .map((row) => ({
         key: row.key,
         tone: 'grey',
@@ -149,6 +156,7 @@ export function panelModel(scan, now) {
     checked: agoText(scan.updatedAt, now),
     status: idle.state === 'clear' ? null : slot2Text(idle),
     hint: idle.state === 'failed' ? RETRY_HINT : null,
+    notice: idle.state === 'clear' && postUnread !== undefined ? reasonText(postUnread.reason) : null,
     items,
     blocks: [
       {

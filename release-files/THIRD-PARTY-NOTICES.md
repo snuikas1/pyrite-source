@@ -1,4 +1,3 @@
-<!-- DRAFT for review. Not published. Versions are those in package-lock.json and vendor/README.md on 2026-12-10; recheck on the version this ships with. -->
 # Third-party notices
 
 Pyrite's own code is under the MIT licence (see `LICENSE`). The extension that Pyrite builds also contains the third-party code below, each under the MIT licence. Their copyright notices and licence texts follow, as their licences require. The build and test tools in `devDependencies` (esbuild, Babel, Prettier, oxc-minify, Playwright) are not part of what ships.

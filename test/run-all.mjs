@@ -3,12 +3,15 @@
 //      lists as changed or added by a step-2 item; dist/extension/ holds src/public/'s files unchanged
 //   2. package: the zip has the 0.2.23 release zip's entries, order, file modes and methods, plus the listed new
 //      files; every non-script entry holds its source's bytes
-//   3. manifest: version 0.3.26 (test/changes.mjs VERSION), the same key (extension ID), permissions storage and nativeMessaging only, the same
+//   3. manifest: version 0.3.31 (test/changes.mjs VERSION), the same key (extension ID), permissions storage and nativeMessaging only, the same
 //      hosts and content scripts
 //   4. vendor/: the third-party code is the tag rebuild-0.2.23's, unchanged
 //   5. unit tests (test/unit/), each case run on the new source and on 0.2.23
 //   6. scan replay (0.3.26): every recorded fixture through the new build and the 0.3.25 release; the scans must match
 //      but for the copycat check 0.3.26 removed (test/replay/scan-0326.mjs)
+//   6b. 0.3.31: the coin's linked post, six recorded-coin variants through the new build and the 0.3.25 release
+//      (test/replay/linked-post-0331.mjs); the scan replay above lets the one new row, "X post unread", differ and
+//      checks it appears exactly where the 0.3.25 release left the linked post unread
 //   7. 0.3.1: the live recording of a coin that links its X post as x.com/i/status/<id> (test/istatus/check.mjs)
 //   8. 0.3.6: the installers (test/installer/check.mjs): the Windows -DryRun and the Mac --dry-run change nothing, the
 //      login wait has a limit, the model fallback is Claude Code's own default
@@ -173,6 +176,9 @@ await step('unit items', () => {
 // 0.3.26: every recorded scan through the new build and the 0.3.25 release: the same rows, ends and deep evidence but
 // for the copycat check 0.3.26 removed, and the story check answering in its new shape (test/replay/scan-0326.mjs)
 await step('scan replay', () => score(run(join(root, 'test/replay/scan-0326.mjs'))));
+// 0.3.31: the coin's linked post: Jupiter's X link (in time and late), the post's race and retry, and the panel's
+// "X post unread" row, each through the new build and the 0.3.25 release (test/replay/linked-post-0331.mjs)
+await step('linked post replay', () => score(run(join(root, 'test/replay/linked-post-0331.mjs'))));
 await step('x i/status link', () => score(run(join(root, 'test/istatus/check.mjs'))));
 // 0.3.6 (items 7, 8, 9): the installers' dry runs, login wait and model fallback, run without installing anything
 await step('installers', () => score(run(join(root, 'test/installer/check.mjs'))));

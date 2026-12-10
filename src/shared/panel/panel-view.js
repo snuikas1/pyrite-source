@@ -109,6 +109,10 @@ function findingsBody(model, state, actions) {
   if (model.hint !== null) {
     body.append(el('div', 'hint', model.hint));
   }
+  // 0.3.31: the coin's linked post could not be read: said above "show all", not among the findings behind it
+  if (model.notice !== null && model.notice !== undefined) {
+    body.append(el('div', 'status', model.notice));
+  }
   // 0.3.26: the free checks' findings (site, X, pairs) are behind "show all": the story's answer comes first
   const more = el('div', 'more');
   more.append(

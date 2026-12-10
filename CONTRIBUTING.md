@@ -1,4 +1,4 @@
-<!-- DRAFT for review. Not published. The "Tests" section is a placeholder until the contributor test command exists (see open-source/README.md, held item 2). -->
+<!-- DRAFT for review. Not published. -->
 # Contributing
 
 Thanks for looking. Pyrite is small and moves fast, so please open an issue before a big change.
@@ -15,7 +15,11 @@ Tested with Node 22. Code is formatted with Prettier (`.prettierrc.json`).
 
 ## Tests
 
-> Placeholder. Today `npm test` also runs the maintainer's release checks (zip layout, baseline comparisons, Windows installer dry-run), which need files that are not in this repo. A contributor command that runs only the build, the unit tests on the current source and the recorded-scan replay is being added; this section will name it.
+```
+npm run test:contrib
+```
+
+This builds the extension, runs every unit case on the current source, and prints one line per step: PASS, FAIL or SKIP. A step that needs something this repo does not carry (recorded fixtures, a release tag, Windows PowerShell for the installer dry-run) is SKIP, not FAIL. The command exits 1 only when a step fails. CI runs it on Linux and Windows for every pull request.
 
 ## Ground rules
 

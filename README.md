@@ -48,4 +48,4 @@ See [SECURITY.md](SECURITY.md). To report a problem privately, use GitHub's priv
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE). Third-party code that ships inside the extension is listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+MIT. See [LICENSE](LICENSE). Third-party code that ships inside the extension is listed in [release-files/THIRD-PARTY-NOTICES.md](release-files/THIRD-PARTY-NOTICES.md).

@@ -90,6 +90,8 @@ const REASON_TEXT = {
   cto_links: () => 'community takeover: links replaced',
   narrative_post: (params) => `narrative post by @${params.handle}`,
   news_image: () => "post is an image; its text isn't read",
+  // 0.3.31: the post the coin links could not be read (checks/findings.js)
+  x_post_unread: () => 'X post unread, press ↻',
   no_own_presence: (params) => `no own X/site (${params.platform} page)`,
   hosted_page: (params) => `hosted page on ${params.platform}`,
   x_joined: (params) => `X joined ${monthYear(params.at)}`,

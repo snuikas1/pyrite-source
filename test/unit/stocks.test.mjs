@@ -53,15 +53,16 @@ export const cases = [
   {
     // 0.3.9: rebuilt again on 2026-10-19, one token added: Backpack Securities' UVXY
     // 0.3.27: rebuilt on 2026-11-28; Backpack Securities' list moved to app.sunrise.xyz (78 to 93 tokens)
-    name: 'the committed list: rebuilt on 2026-11-28, 1,627 tokens (xStocks 1,520, Backpack Securities 93, PreStocks 13, Zenrock 1), every mint valid and once',
+    // 0.3.30: rebuilt on 2026-12-09, 105 added (Backpack Securities 93 to 195, PreStocks 13 to 16), none removed or re-minted
+    name: 'the committed list: rebuilt on 2026-12-09, 1,732 tokens (xStocks 1,520, Backpack Securities 195, PreStocks 16, Zenrock 1), every mint valid and once',
     item: '0.3.6',
     run: async (t) => {
       const { readList, isMint } = await stocks(t);
       const { list } = readList(readFileSync(join(t.baseOf(t.target), 'src/background/checks/pairs.js'), 'utf8'));
       const by = {};
       for (const s of list) by[s.issuer] = (by[s.issuer] ?? 0) + 1;
-      t.eq([list.length, by], [1627, { 'Backpack Securities': 93, PreStocks: 13, xStocks: 1520, Zenrock: 1 }], 'counts');
-      t.ok(list.every((s) => isMint(s.mint) && s.fetchedAt.startsWith('2026-11-28')) && new Set(list.map((s) => s.mint)).size === list.length, 'mints');
+      t.eq([list.length, by], [1732, { 'Backpack Securities': 195, PreStocks: 16, xStocks: 1520, Zenrock: 1 }], 'counts');
+      t.ok(list.every((s) => isMint(s.mint) && s.fetchedAt.startsWith('2026-12-09')) && new Set(list.map((s) => s.mint)).size === list.length, 'mints');
       t.eq(list.filter((s) => s.symbol === 'UVXY').map((s) => [s.issuer, s.mint]), [['Backpack Securities', 'UVXY4ojmAMTaPwUmrRmcuxWHjMHCbz3BxX2RBMzjYKx']], "0.3.9: Backpack's UVXY");
     },
   },

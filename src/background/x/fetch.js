@@ -11,7 +11,7 @@ import {
   parseSyndicationTweet,
   parseXUser,
 } from './parse.js';
-import { FX_RACE } from './race-switch.js';
+import { FX_RACE, STATUS_RETRY } from './race-switch.js';
 
 const SECOND_MS = 1e3;
 
@@ -27,12 +27,19 @@ const SYNDICATION_PROFILE_URL = 'https://syndication.twitter.com/srv/timeline-pr
 
 // 0.3.14 (item 3): the profile read capped at 3 s (5 s before): no profile answered 200 after 2.87 s in 66 reads (the
 // 0.3.10 and 0.3.12 speed studies), and the findings wait for it
+// 0.3.31: `status` is one try of the coin's linked post (a race of two requests); `statusTotal` holds the try, the
+// pause and the one retry (checkStatus)
 const X_BUDGET_MS = {
   profile: 3 * SECOND_MS,
   timeline: 10 * SECOND_MS,
   status: 4 * SECOND_MS,
+  statusTotal: 8 * SECOND_MS,
   pinned: 4 * SECOND_MS,
 };
+
+// 0.3.31: the pause before the status read's retry, and the least time the retry needs to be worth making
+const STATUS_RETRY_PAUSE_MS = 1 * SECOND_MS;
+const STATUS_RETRY_MIN_MS = 1500;
 
 const httpReason = (status) => `http ${status}`;
 
@@ -258,44 +265,75 @@ export async function checkTimeline(handle, opts, ctx) {
   );
 }
 
+// 0.3.31: the coin's linked post, the story's own words, is the one X read a story check cannot do without, and its
+// read was a single request: fxtwitter's false 404 (a draw of its own on each request, 0.3.14) left the post unread
+// on a coin that links it, and the story check then ran on the coin's links alone. Now each try is a race of two
+// requests, as the profile and the timeline pages have been since 0.3.14, and a try that fails the way fxtwitter's
+// passing failures do is made once more after a pause, inside X_BUDGET_MS.statusTotal. A rate limit, a challenge
+// page, a refused host and a post that is really gone (fxtwitter's tombstone) are answers, not draws: not retried.
 export async function checkStatus(id, ctx) {
-  const deadline = ctx.now() + X_BUDGET_MS.status;
   if (!STATUS_ID_RE.test(id)) {
     return unavailableFact('x_status', 'bad response', ctx.now());
   }
-  const res = await fetchBefore(ctx, `${FXTWITTER_API}/status/${id}`, deadline);
+  const end = ctx.now() + X_BUDGET_MS.statusTotal;
+  let read = await readStatus(id, ctx, Math.min(ctx.now() + X_BUDGET_MS.status, end));
+  if (STATUS_RETRY && read.retry && end - ctx.now() - STATUS_RETRY_PAUSE_MS >= STATUS_RETRY_MIN_MS) {
+    await ctx.sleep(STATUS_RETRY_PAUSE_MS);
+    read = await readStatus(id, ctx, Math.min(ctx.now() + X_BUDGET_MS.status, end));
+  }
+  return read.fact;
+}
+
+// one try: the fact, and whether a second try is worth making
+async function readStatus(id, ctx, deadline) {
+  const res = await fxBefore(ctx, `${FXTWITTER_API}/status/${id}`, deadline);
   if (!res.ok) {
-    return unavailableFrom('x_status', res, ctx.now());
+    return {
+      fact: unavailableFrom('x_status', res, ctx.now()),
+      retry: res.reason === 'timeout' || res.reason === 'unreachable' || (typeof res.status === 'number' && res.status >= 500),
+    };
   }
   if (res.status !== 200) {
-    return unavailableFact('x_status', httpReason(res.status), ctx.now());
+    return {
+      fact: unavailableFact('x_status', httpReason(res.status), ctx.now()),
+      retry: res.status === 404,
+    };
   }
   const json = parseJson(res.body);
   const raw = isRecord(json) && isOkCode(json) ? json.status : undefined;
   if (isRecord(raw) && raw.type === 'tombstone') {
-    return unavailableFact('x_status', 'empty answer', ctx.now());
+    return {
+      fact: unavailableFact('x_status', 'empty answer', ctx.now()),
+      retry: false,
+    };
   }
   const post = parseFxStatus(raw);
   const author = parseXUser(isRecord(json) && json.author ? json.author : isRecord(raw) ? raw.author : undefined);
   return !post || !author
-    ? unavailableFact('x_status', 'bad response', ctx.now())
-    : makeFact(
-        'x_status',
-        {
-          post,
-          author,
-        },
-        ctx.now(),
-        {
-          receipts: [
-            {
-              template: 'x_post',
-              handle: post.author,
-              id: post.id,
-            },
-          ],
-        },
-      );
+    ? {
+        fact: unavailableFact('x_status', 'bad response', ctx.now()),
+        retry: true,
+      }
+    : {
+        fact: makeFact(
+          'x_status',
+          {
+            post,
+            author,
+          },
+          ctx.now(),
+          {
+            receipts: [
+              {
+                template: 'x_post',
+                handle: post.author,
+                id: post.id,
+              },
+            ],
+          },
+        ),
+        retry: false,
+      };
 }
 
 export async function checkPinned(handle, ctx) {
