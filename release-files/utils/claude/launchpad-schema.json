@@ -1,0 +1,169 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "claims",
+    "found_claims",
+    "audits",
+    "red_flags",
+    "summary"
+  ],
+  "properties": {
+    "claims": {
+      "type": "array",
+      "description": "One entry for each claim in the input, by its id.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "verdict",
+          "why",
+          "evidence"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The claim's id from the input, such as c1."
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "holds",
+              "does_not_hold",
+              "cant_verify"
+            ]
+          },
+          "why": {
+            "type": "string",
+            "description": "One short sentence, 160 characters at most: what the evidence shows."
+          },
+          "evidence": {
+            "type": "array",
+            "description": "Up to 3 items, strongest first, each a fact id from the input's onchain block or an address this check saw.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "fact": {
+                  "type": "string",
+                  "description": "An id from the input's onchain block, such as p1, f1 or w1."
+                },
+                "url": {
+                  "type": "string",
+                  "description": "A full http or https address copied exactly from a search result, a page read or the input. Never invented or rebuilt."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "found_claims": {
+      "type": "array",
+      "description": "Up to 4 claims Pyrite missed, from the launchpad's own pages. Empty when there are none.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "text",
+          "url",
+          "verdict",
+          "why",
+          "evidence"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "fees",
+              "fee_split",
+              "creator_rewards",
+              "burn",
+              "buyback",
+              "liquidity",
+              "anti_snipe",
+              "graduation",
+              "refund",
+              "immutable",
+              "open_source",
+              "audit"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "description": "The claim word for word, 220 characters at most."
+          },
+          "url": {
+            "type": "string",
+            "description": "The full address of the page it is on, copied exactly."
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "holds",
+              "does_not_hold",
+              "cant_verify"
+            ]
+          },
+          "why": {
+            "type": "string",
+            "description": "One short sentence, 160 characters at most."
+          },
+          "evidence": {
+            "type": "array",
+            "description": "Up to 3 items, strongest first, each a fact id from the input's onchain block or an address this check saw.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "fact": {
+                  "type": "string",
+                  "description": "An id from the input's onchain block, such as p1, f1 or w1."
+                },
+                "url": {
+                  "type": "string",
+                  "description": "A full http or https address copied exactly from a search result, a page read or the input. Never invented or rebuilt."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "audits": {
+      "type": "array",
+      "description": "Up to 3 audits that name this launchpad's program. Empty when none was found.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "auditor",
+          "url"
+        ],
+        "properties": {
+          "auditor": {
+            "type": "string",
+            "description": "The auditor's name, 60 characters at most."
+          },
+          "url": {
+            "type": "string",
+            "description": "The auditor's own report or page, copied exactly."
+          }
+        }
+      }
+    },
+    "red_flags": {
+      "type": "array",
+      "description": "Up to 3 short lines, 120 characters at most each. Empty when there are none.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "summary": {
+      "type": "string",
+      "description": "One sentence, 200 characters at most: whether the launchpad does what it says."
+    }
+  }
+}

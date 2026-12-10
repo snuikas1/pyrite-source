@@ -1,0 +1,52 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "subject",
+    "proof",
+    "match",
+    "real_name",
+    "why"
+  ],
+  "properties": {
+    "subject": {
+      "type": "string",
+      "description": "80 characters at most: who or what the picture shows, in one short line."
+    },
+    "proof": {
+      "type": "array",
+      "description": "Up to 3 pages that name the subject, strongest first. Empty when none was found.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "url"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The page's full http or https address, copied exactly from a search result, a page read or a Yandex match. Never invented or rebuilt."
+          }
+        }
+      }
+    },
+    "match": {
+      "type": "string",
+      "enum": [
+        "same",
+        "different",
+        "unknown",
+        "no_subject"
+      ],
+      "description": "same: a source outside coin pages calls the subject by the coin's name (another script, a title or its own people's nickname counts). different: the subject has a real name that is not the coin's. unknown: the subject could not be told, or no source outside coin pages names it. no_subject: the picture was made for the coin."
+    },
+    "real_name": {
+      "type": "string",
+      "description": "60 characters at most: the subject's real name as its own people write it. Empty for unknown and no_subject."
+    },
+    "why": {
+      "type": "string",
+      "description": "One short sentence, 140 characters at most: who names it so, or why it could not be told."
+    }
+  }
+}

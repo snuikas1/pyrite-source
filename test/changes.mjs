@@ -1,0 +1,26 @@
+// Every file of the 0.3.0 release that differs from 0.2.23 on purpose, with the step-2 items that changed it
+// (docs/STEP2-BRIEF.md). npm test fails on any other difference from shipped/0.2.23, and on a listed file that
+// turns out unchanged. Paths are inside the release zip.
+export const CHANGED = {
+  'extension/manifest.json': 'version 0.3.21; item 10 (the deep-check command)',
+  'bridge/pyrite-bridge.mjs': "items 1, 5; 0.3.2 (model and effort picks); 0.3.6 (item 19: http upgraded to https before the check, names that carry an address refused); 0.3.11 (the warm spare started for the picks the extension sends; page reads cut off at 8 s); 0.3.13 (the vote: up to two checks at once, each claude started 2 s after the one before); 0.3.14 (two warm spares; a check's own child not held to the 2 s; a page read's summary capped at 300 characters); 0.3.18 (the name check: its own child behind the stagger, the coin's picture checked and sent as an image, the link guard); 0.3.19 (the link guard's key: a Flickr photo's /in/… album or photostream address as the photo's own); 0.3.26 (narrative first: the story check answers only whether the story is true; the name check asks whether the picture's subject is really called that); 0.3.30 (the launchpad check: its own child behind the stagger, one at a time, its text as one user line, the link guard on its answer's evidence)",
+  'utils/claude/deep-system-prompt.md': 'items 2, 3, 4, 5, 6, 7, 8; the exam fix (item 11); 0.3.4 (the news date, never a newness fact); 0.3.5 (a fact without its time word, with an example); 0.3.6 (no fee switch; the Reddit picture; copies of the coin and older coins with its name in the red-flag rule); 0.3.12 (when an X profile picture was uploaded); 0.3.14 (up to five or six lookups to open, every lookup already known in the same step; sources by url alone; the tech why empty with no score); 0.3.15 (the pitch rule: a real event the words overstate is the pitch, the overstatement its own fact); 0.3.23 (the launch claim: who launched, made or backs the coin is a fact only in the coin\'s own words, a coin fact that makes the story false when false; the Trump Store example); 0.3.26 (narrative first: the story check answers only whether the story is true; the name check asks whether the picture\'s subject is really called that)',
+  'utils/claude/deep-schema.json': 'items 4, 7; the exam fix (item 11); 0.3.4 (news_date); 0.3.5 (a time-word clause in the fact description); 0.3.14 (no source title; the opinion right after the why; the tech why empty with no score); 0.3.23 (launch_claim on each fact); 0.3.26 (narrative first: the story check answers only whether the story is true; the name check asks whether the picture\'s subject is really called that)',
+  'CLAUDE.md': "version 0.3.0 (the setup check expects a version starting 0.3); 0.3.6 (the installer's model fallback and login wait, items 7 and 9); 0.3.26 (what the pill does now)",
+  'READ-ME-FIRST.txt': "0.3.2 (a line on the Model and Effort rows); 0.3.3 (a line on the first-coin tag on the pill); 0.3.4 (a line on the news date under the scores); 0.3.5 (its green and amber); 0.3.6 (older news blue; the login window's 10-minute wait); 0.3.12 (the OG line in place of the pill's tag); 0.3.26 (narrative first: the story check answers only whether the story is true; the name check asks whether the picture's subject is really called that)",
+  'bridge/install-windows.ps1': '0.3.6 (items 7, 8, 9: the login wait has a limit, -DryRun changes nothing, the model fallback is Claude Code\'s own default)',
+  'bridge/install-mac.sh': '0.3.6 (item 8: --dry-run writes nothing)',
+};
+
+// files the 0.3.0 release adds (none in 0.2.23's zip), each with the item that added it
+export const ADDED = {
+  'utils/claude/name-system-prompt.md': "0.3.18 (the name check's prompt: where the coin's picture was first posted and where it is most popular); 0.3.20 (the coin's name and ticker as a lead; which kind of picture it is; an edit's hunt for its subject's source; at least 8 lookups before nothing found for a real subject); 0.3.26 (narrative first: the story check answers only whether the story is true; the name check asks whether the picture's subject is really called that)",
+  'utils/claude/launchpad-system-prompt.md': "0.3.30 (the launchpad check's prompt: does a launchpad do what its site says, each claim checked against Pyrite's chain reads and the web, the site's text as data)",
+  'utils/claude/launchpad-schema.json': "0.3.30 (the launchpad check's answer: a verdict per claim with its evidence, claims Pyrite missed, audits, red flags, a summary)",
+  'utils/claude/name-schema.json': "0.3.18 (the name check's answer: the first and the most popular post, each with its source address); 0.3.20 (picture: as_posted, edit or made_for_coin); 0.3.26 (narrative first: the story check answers only whether the story is true; the name check asks whether the picture's subject is really called that)",
+};
+
+// What the manifest must still say, whatever else changes: the extension ID (from `key`), the two permissions, and
+// the hosts and content scripts of 0.2.23.
+export const VERSION = '0.3.30';
+export const PERMISSIONS = ['storage', 'nativeMessaging'];

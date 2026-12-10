@@ -1,0 +1,35 @@
+{
+  "name": "pyrite",
+  "version": "0.3.30",
+  "private": true,
+  "description": "Pyrite: Edge/Chrome extension and local bridge that checks memecoin stories on axiom.trade.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "package": "node scripts/package.mjs",
+    "test": "node test/run-all.mjs",
+    "test:browser": "node test/browser/run.mjs",
+    "test:axiom": "node test/browser/axiom-live.mjs",
+    "shots": "node test/browser/shots.mjs",
+    "replay:fixtures": "node test/replay/fixtures.mjs",
+    "replay:record": "node test/replay/record.mjs",
+    "stocks": "node scripts/stocks.mjs"
+  },
+  "devDependencies": {
+    "@babel/generator": "7.29.8",
+    "@babel/parser": "7.29.9",
+    "@babel/traverse": "7.29.10",
+    "@babel/types": "7.29.8",
+    "esbuild": "0.28.2",
+    "oxc-minify": "0.152.0",
+    "playwright-core": "1.56.1",
+    "prettier": "3.9.9"
+  },
+  "dependencies": {
+    "@webext-core/match-patterns": "2.0.0",
+    "tldts": "7.4.13"
+  },
+  "overrides": {
+    "tldts-core": "7.4.13"
+  }
+}

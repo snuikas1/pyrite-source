@@ -1,0 +1,7 @@
+* text=auto eol=lf
+shipped/** -text
+release-files/** -text
+src/public/** -text
+*.png binary
+*.jpg binary
+*.zip binary

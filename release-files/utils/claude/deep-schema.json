@@ -1,0 +1,91 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "proof",
+    "verdict",
+    "why",
+    "summary",
+    "news_date",
+    "coin_address_url"
+  ],
+  "properties": {
+    "proof": {
+      "type": "array",
+      "description": "Up to 3 pages that hold the proof for the verdict, strongest first. Empty when none was found.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "url",
+          "kind"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The page's full http or https address, copied exactly from a search result, a page read or the input. Never invented or rebuilt."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "own",
+              "official",
+              "press",
+              "unknown"
+            ],
+            "description": "own: the subject's own post, account or official page. official: a government, court or registry page. press: an established news outlet on its real domain. unknown: anything else (a site you cannot place, a blog, an aggregator, a forum, an unrelated account)."
+          }
+        }
+      }
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "true",
+        "partly_true",
+        "false",
+        "no_proof",
+        "shady_sources",
+        "no_story"
+      ],
+      "description": "true: proof shows it happened as the story says. partly_true: the core happened, but the story changes or overstates it. false: only with proof that it did not happen or is made up. no_proof: nothing solid found either way; never false because nothing was found. shady_sources: only weak pages carry it. no_story: no story that could be checked."
+    },
+    "why": {
+      "type": "string",
+      "description": "For partly_true, false and shady_sources: one short sentence, 140 characters at most (what is true and what is not, what the proof shows, or which pages carry it). Empty for the others."
+    },
+    "summary": {
+      "type": "string",
+      "description": "200 characters at most: what the story says and what really happened, in as few words as stay clear. Never opens with the verdict's own word."
+    },
+    "news_date": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "description": "When the news the story is about first came out, by the earliest source found. null when it rests on no news or no source dates it.",
+      "required": [
+        "date",
+        "why"
+      ],
+      "properties": {
+        "date": {
+          "type": "string",
+          "description": "YYYY-MM-DD, or YYYY-MM when only the month is known."
+        },
+        "why": {
+          "type": "string",
+          "description": "One plain sentence, 140 characters at most: the source that dates it."
+        }
+      }
+    },
+    "coin_address_url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The page or post read in this research, by the story's own people or an outlet, that shows the coin's exact address; never the coin's own site or account, never a trading, chart, launchpad or token-listing page. null otherwise."
+    }
+  }
+}
